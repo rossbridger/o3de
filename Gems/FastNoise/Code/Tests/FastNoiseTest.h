@@ -10,6 +10,7 @@
 #include <AzFramework/Components/TransformComponent.h>
 #include <AzTest/GemTestEnvironment.h>
 #include <FastNoiseGradientComponent.h>
+#include <FastNoise2GradientComponent.h>
 #include <FastNoiseSystemComponent.h>
 
 namespace UnitTest
@@ -27,7 +28,13 @@ namespace UnitTest
             AddComponentDescriptors({
                 AzFramework::TransformComponent::CreateDescriptor(),
                 FastNoiseGem::FastNoiseSystemComponent::CreateDescriptor(),
-                FastNoiseGem::FastNoiseGradientComponent::CreateDescriptor()
+                FastNoiseGem::FastNoiseGradientComponent::CreateDescriptor(),
+                FastNoiseGem::FastNoise2PerlinGradientComponent::CreateDescriptor(),
+                FastNoiseGem::FastNoise2SimplexGradientComponent::CreateDescriptor(),
+                FastNoiseGem::FastNoise2SuperSimplexGradientComponent::CreateDescriptor(),
+                FastNoiseGem::FastNoise2ValueGradientComponent::CreateDescriptor(),
+                FastNoiseGem::FastNoise2CellularValueGradientComponent::CreateDescriptor(),
+                FastNoiseGem::FastNoise2CellularDistanceGradientComponent::CreateDescriptor()
             });
 
             AddRequiredComponents({ FastNoiseGem::FastNoiseSystemComponent::TYPEINFO_Uuid() });

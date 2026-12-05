@@ -9,13 +9,20 @@
 #include <FastNoiseEditorModule.h>
 #include <FastNoiseSystemComponent.h>
 #include <EditorFastNoiseGradientComponent.h>
+#include <EditorFastNoise2GradientComponent.h>
 
 namespace FastNoiseGem
 {
     FastNoiseEditorModule::FastNoiseEditorModule()
     {
         m_descriptors.insert(m_descriptors.end(), {
-            EditorFastNoiseGradientComponent::CreateDescriptor()
+            EditorFastNoiseGradientComponent::CreateDescriptor(),
+            EditorFastNoise2PerlinGradientComponent::CreateDescriptor(),
+            EditorFastNoise2SimplexGradientComponent::CreateDescriptor(),
+            EditorFastNoise2SuperSimplexGradientComponent::CreateDescriptor(),
+            EditorFastNoise2ValueGradientComponent::CreateDescriptor(),
+            EditorFastNoise2CellularValueGradientComponent::CreateDescriptor(),
+            EditorFastNoise2CellularDistanceGradientComponent::CreateDescriptor(),
         });
     }
 

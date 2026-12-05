@@ -9,4 +9,6 @@
 set(FILES
     Source/EditorFastNoiseGradientComponent.cpp
     Source/EditorFastNoiseGradientComponent.h
+    Source/EditorFastNoise2GradientComponent.cpp
+    Source/EditorFastNoise2GradientComponent.h
 )

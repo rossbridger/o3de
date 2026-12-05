@@ -9,10 +9,13 @@
 set(FILES
     Include/FastNoise/Ebuses/FastNoiseBus.h
     Include/FastNoise/Ebuses/FastNoiseGradientRequestBus.h
+    Include/FastNoise/Ebuses/FastNoise2GradientRequestBus.h
     Source/FastNoiseSystemComponent.cpp
     Source/FastNoiseSystemComponent.h
     Source/FastNoiseGradientComponent.cpp
     Source/FastNoiseGradientComponent.h
+    Source/FastNoise2GradientComponent.cpp
+    Source/FastNoise2GradientComponent.h
     External/FastNoise/FastNoise.h
     External/FastNoise/FastNoise.cpp
 )

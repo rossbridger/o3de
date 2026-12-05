@@ -9,6 +9,7 @@
 #include <FastNoiseModule.h>
 #include <FastNoiseSystemComponent.h>
 #include <FastNoiseGradientComponent.h>
+#include <FastNoise2GradientComponent.h>
 
 namespace FastNoiseGem
 {
@@ -17,6 +18,12 @@ namespace FastNoiseGem
         m_descriptors.insert(m_descriptors.end(), {
             FastNoiseSystemComponent::CreateDescriptor(),
             FastNoiseGradientComponent::CreateDescriptor(),
+            FastNoise2PerlinGradientComponent::CreateDescriptor(),
+            FastNoise2SimplexGradientComponent::CreateDescriptor(),
+            FastNoise2SuperSimplexGradientComponent::CreateDescriptor(),
+            FastNoise2ValueGradientComponent::CreateDescriptor(),
+            FastNoise2CellularValueGradientComponent::CreateDescriptor(),
+            FastNoise2CellularDistanceGradientComponent::CreateDescriptor(),
         });
     }
 
