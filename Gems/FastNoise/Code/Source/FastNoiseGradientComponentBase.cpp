@@ -57,10 +57,21 @@ namespace FastNoiseGem
         {
             constexpr float TwoPi = 2.0f * AZ::Constants::Pi;
             const float radius = tileSize / TwoPi;
-            // Normalize into the canonical tile first: the angles stay small, so the trigonometry keeps its
-            // precision for large world positions and positions one tile apart produce identical coordinates.
-            const float xAngle = TwoPi * (x / tileSize - AZStd::floor(x / tileSize));
-            const float yAngle = TwoPi * (y / tileSize - AZStd::floor(y / tileSize));
+            // Normalize into the canonical tile first with fmod, which is exactly rounded: positions a whole number
+            // of tiles apart produce bit-identical coordinates no matter how far they are from the origin, so even
+            // the white noise hash repeats exactly and small tiles keep their tile-internal precision.
+            float xReduced = AZStd::fmod(x, tileSize);
+            float yReduced = AZStd::fmod(y, tileSize);
+            if (xReduced < 0.0f)
+            {
+                xReduced += tileSize;
+            }
+            if (yReduced < 0.0f)
+            {
+                yReduced += tileSize;
+            }
+            const float xAngle = TwoPi * xReduced / tileSize;
+            const float yAngle = TwoPi * yReduced / tileSize;
             outX = AZStd::cos(xAngle) * radius;
             outY = AZStd::cos(yAngle) * radius;
             outZ = AZStd::sin(xAngle) * radius;
