@@ -13,6 +13,8 @@
 #include <AzFramework/Translation/TranslationDef.h>
 #include <GradientSignal/Editor/EditorGradientComponentBase.h>
 
+#include "FastNoiseLegacyMigration.h"
+
 namespace FastNoiseGem
 {
     //! Shared editor reflection for the FastNoise noise components. The editor component for a noise type only needs to
@@ -25,6 +27,23 @@ namespace FastNoiseGem
 
         if (auto serializeContext = azrtti_cast<AZ::SerializeContext*>(context))
         {
+            FastNoiseMigration::DeprecateClassOnce(
+                *serializeContext,
+                "EditorFastNoiseGradientComponent",
+                AZ::Uuid("{FD018DE5-5EB4-4219-9D0C-CB3C55DE656B}"),
+                [](AZ::SerializeContext& context, AZ::SerializeContext::DataElementNode& classElement)
+                {
+                    // EditorFastNoise<Value/Perlin/Simplex/White/CellularDistance>GradientComponent type ids.
+                    const AZ::TypeId targetTypeIds[FastNoiseMigration::TargetCount] = {
+                        AZ::TypeId("{C103F581-E8CE-4FF0-9CA8-D532C4267098}"),
+                        AZ::TypeId("{C1EADC44-6327-4B3C-ADA7-35A9362FA8A4}"),
+                        AZ::TypeId("{EA99B4A4-1350-4BE9-A3D2-3EBD846DA61B}"),
+                        AZ::TypeId("{A34FEF5F-6134-42FE-BD10-76C434EB5769}"),
+                        AZ::TypeId("{8410D42B-5920-4025-B019-F09C5F48F7B1}"),
+                    };
+                    return FastNoiseMigration::ConvertLegacyNoiseComponent(context, classElement, targetTypeIds);
+                });
+
             serializeContext->Class<TEditorComponent, typename TEditorComponent::BaseClassType>()
                 ->Version(0)
                 ;
