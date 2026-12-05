@@ -48,7 +48,7 @@ namespace FastNoiseGem
                     ->Attribute(AZ::Edit::Attributes::ChangeNotify, AZ::Edit::PropertyRefreshLevels::EntireTree)
                     ->EnumAttribute(FastNoiseCellularDistanceReturnType::Index0, QT_TRANSLATE_NOOP("FastNoiseGem", "Index 0"))
                     ->EnumAttribute(FastNoiseCellularDistanceReturnType::Index0Add1, QT_TRANSLATE_NOOP("FastNoiseGem", "Index 0 + Index 1"))
-                    ->EnumAttribute(FastNoiseCellularDistanceReturnType::Index0Sub1, QT_TRANSLATE_NOOP("FastNoiseGem", "Index 0 - Index 1"))
+                    ->EnumAttribute(FastNoiseCellularDistanceReturnType::Index0Sub1, QT_TRANSLATE_NOOP("FastNoiseGem", "|Index 0 - Index 1|"))
                     ->EnumAttribute(FastNoiseCellularDistanceReturnType::Index0Mul1, QT_TRANSLATE_NOOP("FastNoiseGem", "Index 0 * Index 1"))
                     ->EnumAttribute(FastNoiseCellularDistanceReturnType::Index0Div1, QT_TRANSLATE_NOOP("FastNoiseGem", "Index 0 / Index 1"))
                     ;

@@ -118,12 +118,18 @@ namespace UnitTest
 
     TYPED_TEST(FastNoiseTest, ValuesAreInRangeAndVary)
     {
+        constexpr bool isConstant = AZStd::is_same_v<typename TestFixture::Component, FastNoiseGem::FastNoiseConstantGradientComponent>;
+
         for (auto fractalType : { FastNoiseGem::FastNoiseFractalType::None, FastNoiseGem::FastNoiseFractalType::FBm,
                                   FastNoiseGem::FastNoiseFractalType::Ridged })
         {
             auto config = TestFixture::CreateTestConfig();
             config.m_fractalType = fractalType;
             auto entity = this->CreateNoiseEntity(config);
+
+            // The z coordinate is non-zero because SineWave multiplies the sine of every dimension, so it is
+            // zero everywhere on the z=0 plane.
+            constexpr float SampleZ = 3.7f;
 
             float minValue = 1.0f;
             float maxValue = 0.0f;
@@ -132,7 +138,7 @@ namespace UnitTest
             {
                 for (float x = -TestFixture::ShapeHalfBounds; x < TestFixture::ShapeHalfBounds; x += 7.0f)
                 {
-                    params.m_position = AZ::Vector3(x, y, 0.0f);
+                    params.m_position = AZ::Vector3(x, y, SampleZ);
                     float value = -1.0f;
                     GradientSignal::GradientRequestBus::EventResult(value, entity->GetId(), &GradientSignal::GradientRequestBus::Events::GetValue, params);
                     EXPECT_GE(value, 0.0f);
@@ -141,7 +147,21 @@ namespace UnitTest
                     maxValue = AZStd::max(maxValue, value);
                 }
             }
-            EXPECT_LT(minValue, maxValue);
+
+            if constexpr (isConstant)
+            {
+                // The constant noise output is spatially constant in every fractal mode; without a fractal it is
+                // the configured value remapped from [-1, 1] to [0, 1].
+                EXPECT_EQ(minValue, maxValue);
+                if (fractalType == FastNoiseGem::FastNoiseFractalType::None)
+                {
+                    EXPECT_NEAR((config.m_value + 1.0f) * 0.5f, minValue, 0.0001f);
+                }
+            }
+            else
+            {
+                EXPECT_LT(minValue, maxValue);
+            }
 
             entity->Deactivate();
         }
@@ -178,7 +198,16 @@ namespace UnitTest
         int seed = 0;
         FastNoiseGem::FastNoiseGradientRequestBus::EventResult(seed, entityId, &FastNoiseGem::FastNoiseGradientRequestBus::Events::GetRandomSeed);
         EXPECT_EQ(seed, 9876);
-        EXPECT_NE(originalValues, sample());
+
+        // Constant, Checkerboard and SineWave are not seeded, so their output does not change with the seed.
+        constexpr bool isSeedDependent =
+            !AZStd::is_same_v<typename TestFixture::Component, FastNoiseGem::FastNoiseConstantGradientComponent> &&
+            !AZStd::is_same_v<typename TestFixture::Component, FastNoiseGem::FastNoiseCheckerboardGradientComponent> &&
+            !AZStd::is_same_v<typename TestFixture::Component, FastNoiseGem::FastNoiseSineWaveGradientComponent>;
+        if constexpr (isSeedDependent)
+        {
+            EXPECT_NE(originalValues, sample());
+        }
 
         FastNoiseGem::FastNoiseGradientRequestBus::Event(entityId, &FastNoiseGem::FastNoiseGradientRequestBus::Events::SetOctaves, 0);
         int octaves = 0;
@@ -260,3 +289,5 @@ namespace UnitTest
     }
 
 } // namespace UnitTest
+
+AZ_UNIT_TEST_HOOK(new UnitTest::FastNoiseTestEnvironment, UnitTest::FastNoiseBenchmarkEnvironment);
