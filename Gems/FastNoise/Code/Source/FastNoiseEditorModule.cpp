@@ -8,21 +8,30 @@
 
 #include <FastNoiseEditorModule.h>
 #include <FastNoiseSystemComponent.h>
-#include <EditorFastNoiseGradientComponent.h>
-#include <EditorFastNoise2GradientComponent.h>
+#include <EditorFastNoisePerlinGradientComponent.h>
+#include <EditorFastNoiseSimplexGradientComponent.h>
+#include <EditorFastNoiseSuperSimplexGradientComponent.h>
+#include <EditorFastNoiseValueGradientComponent.h>
+#include <EditorFastNoiseWhiteGradientComponent.h>
+#include <EditorFastNoiseCheckerboardGradientComponent.h>
+#include <EditorFastNoiseSineWaveGradientComponent.h>
+#include <EditorFastNoiseCellularValueGradientComponent.h>
+#include <EditorFastNoiseCellularDistanceGradientComponent.h>
 
 namespace FastNoiseGem
 {
     FastNoiseEditorModule::FastNoiseEditorModule()
     {
         m_descriptors.insert(m_descriptors.end(), {
-            EditorFastNoiseGradientComponent::CreateDescriptor(),
-            EditorFastNoise2PerlinGradientComponent::CreateDescriptor(),
-            EditorFastNoise2SimplexGradientComponent::CreateDescriptor(),
-            EditorFastNoise2SuperSimplexGradientComponent::CreateDescriptor(),
-            EditorFastNoise2ValueGradientComponent::CreateDescriptor(),
-            EditorFastNoise2CellularValueGradientComponent::CreateDescriptor(),
-            EditorFastNoise2CellularDistanceGradientComponent::CreateDescriptor(),
+            EditorFastNoisePerlinGradientComponent::CreateDescriptor(),
+            EditorFastNoiseSimplexGradientComponent::CreateDescriptor(),
+            EditorFastNoiseSuperSimplexGradientComponent::CreateDescriptor(),
+            EditorFastNoiseValueGradientComponent::CreateDescriptor(),
+            EditorFastNoiseWhiteGradientComponent::CreateDescriptor(),
+            EditorFastNoiseCheckerboardGradientComponent::CreateDescriptor(),
+            EditorFastNoiseSineWaveGradientComponent::CreateDescriptor(),
+            EditorFastNoiseCellularValueGradientComponent::CreateDescriptor(),
+            EditorFastNoiseCellularDistanceGradientComponent::CreateDescriptor(),
         });
     }
 

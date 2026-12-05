@@ -9,7 +9,6 @@
 set(FILES
     Tests/FastNoiseBenchmarks.cpp
     Tests/FastNoiseTest.cpp
-    Tests/FastNoise2Test.cpp
     Source/FastNoiseModule.h
     Source/FastNoiseModule.cpp
 )

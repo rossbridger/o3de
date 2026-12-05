@@ -10,51 +10,35 @@
 
 #include <AzCore/Component/Entity.h>
 #include <AzCore/UnitTest/TestTypes.h>
-#include <EditorFastNoiseGradientComponent.h>
-#include <EditorFastNoise2GradientComponent.h>
+#include <EditorFastNoisePerlinGradientComponent.h>
+#include <EditorFastNoiseSimplexGradientComponent.h>
+#include <EditorFastNoiseSuperSimplexGradientComponent.h>
+#include <EditorFastNoiseValueGradientComponent.h>
+#include <EditorFastNoiseWhiteGradientComponent.h>
+#include <EditorFastNoiseCheckerboardGradientComponent.h>
+#include <EditorFastNoiseSineWaveGradientComponent.h>
+#include <EditorFastNoiseCellularValueGradientComponent.h>
+#include <EditorFastNoiseCellularDistanceGradientComponent.h>
 #include <FastNoiseTest.h>
 
 
+template<typename T>
 class FastNoiseEditorTestApp : public ::testing::Test
 {
 };
 
-TEST_F(FastNoiseEditorTestApp, FastNoise_EditorCreateGameEntity)
-{
-    AZStd::unique_ptr<AZ::Entity> noiseEntity(aznew AZ::Entity("editor_noise_entity"));
-    ASSERT_TRUE(noiseEntity != nullptr);
+using FastNoiseEditorComponentTypes = ::testing::Types<
+    FastNoiseGem::EditorFastNoisePerlinGradientComponent,
+    FastNoiseGem::EditorFastNoiseSimplexGradientComponent,
+    FastNoiseGem::EditorFastNoiseSuperSimplexGradientComponent,
+    FastNoiseGem::EditorFastNoiseValueGradientComponent,
+    FastNoiseGem::EditorFastNoiseWhiteGradientComponent,
+    FastNoiseGem::EditorFastNoiseCheckerboardGradientComponent,
+    FastNoiseGem::EditorFastNoiseSineWaveGradientComponent,
+    FastNoiseGem::EditorFastNoiseCellularValueGradientComponent,
+    FastNoiseGem::EditorFastNoiseCellularDistanceGradientComponent>;
 
-    FastNoiseGem::EditorFastNoiseGradientComponent editor;
-    auto* editorBase = static_cast<AzToolsFramework::Components::EditorComponentBase*>(&editor);
-    editorBase->BuildGameEntity(noiseEntity.get());
-
-    // the new game entity's FastNoise component should look like the default one
-    FastNoiseGem::FastNoiseGradientConfig defaultConfig;
-    FastNoiseGem::FastNoiseGradientConfig gameComponentConfig;
-
-    FastNoiseGem::FastNoiseGradientComponent* noiseComp = noiseEntity->FindComponent<FastNoiseGem::FastNoiseGradientComponent>();
-    ASSERT_TRUE(noiseComp != nullptr);
-
-    // Change a value in the gameComponentConfig just to verify that it got overwritten instead of simply matching the default.
-    gameComponentConfig.m_seed++;
-    noiseComp->WriteOutConfig(&gameComponentConfig);
-    ASSERT_EQ(defaultConfig, gameComponentConfig);
-}
-
-template<typename T>
-class FastNoise2EditorTestApp : public ::testing::Test
-{
-};
-
-using FastNoise2EditorComponentTypes = ::testing::Types<
-    FastNoiseGem::EditorFastNoise2PerlinGradientComponent,
-    FastNoiseGem::EditorFastNoise2SimplexGradientComponent,
-    FastNoiseGem::EditorFastNoise2SuperSimplexGradientComponent,
-    FastNoiseGem::EditorFastNoise2ValueGradientComponent,
-    FastNoiseGem::EditorFastNoise2CellularValueGradientComponent,
-    FastNoiseGem::EditorFastNoise2CellularDistanceGradientComponent>;
-
-TYPED_TEST_CASE(FastNoise2EditorTestApp, FastNoise2EditorComponentTypes);
+TYPED_TEST_CASE(FastNoiseEditorTestApp, FastNoiseEditorComponentTypes);
 
 template<typename TComponent, typename TConfiguration>
 static void VerifyEditorCreatesDefaultGameComponent(GradientSignal::EditorGradientComponentBase<TComponent, TConfiguration>& editor)
@@ -74,7 +58,7 @@ static void VerifyEditorCreatesDefaultGameComponent(GradientSignal::EditorGradie
     EXPECT_EQ(defaultConfig, gameComponentConfig);
 }
 
-TYPED_TEST(FastNoise2EditorTestApp, FastNoise2_EditorCreateGameEntity)
+TYPED_TEST(FastNoiseEditorTestApp, FastNoise_EditorCreateGameEntity)
 {
     TypeParam editor;
     VerifyEditorCreatesDefaultGameComponent(editor);

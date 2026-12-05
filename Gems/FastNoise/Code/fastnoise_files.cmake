@@ -9,13 +9,27 @@
 set(FILES
     Include/FastNoise/Ebuses/FastNoiseBus.h
     Include/FastNoise/Ebuses/FastNoiseGradientRequestBus.h
-    Include/FastNoise/Ebuses/FastNoise2GradientRequestBus.h
     Source/FastNoiseSystemComponent.cpp
     Source/FastNoiseSystemComponent.h
-    Source/FastNoiseGradientComponent.cpp
-    Source/FastNoiseGradientComponent.h
-    Source/FastNoise2GradientComponent.cpp
-    Source/FastNoise2GradientComponent.h
-    External/FastNoise/FastNoise.h
-    External/FastNoise/FastNoise.cpp
+    Source/FastNoiseGradientComponentBase.cpp
+    Source/FastNoiseGradientComponentBase.h
+    Source/FastNoiseComponentUtils.h
+    Source/FastNoisePerlinGradientComponent.cpp
+    Source/FastNoisePerlinGradientComponent.h
+    Source/FastNoiseSimplexGradientComponent.cpp
+    Source/FastNoiseSimplexGradientComponent.h
+    Source/FastNoiseSuperSimplexGradientComponent.cpp
+    Source/FastNoiseSuperSimplexGradientComponent.h
+    Source/FastNoiseValueGradientComponent.cpp
+    Source/FastNoiseValueGradientComponent.h
+    Source/FastNoiseWhiteGradientComponent.cpp
+    Source/FastNoiseWhiteGradientComponent.h
+    Source/FastNoiseCheckerboardGradientComponent.cpp
+    Source/FastNoiseCheckerboardGradientComponent.h
+    Source/FastNoiseSineWaveGradientComponent.cpp
+    Source/FastNoiseSineWaveGradientComponent.h
+    Source/FastNoiseCellularValueGradientComponent.cpp
+    Source/FastNoiseCellularValueGradientComponent.h
+    Source/FastNoiseCellularDistanceGradientComponent.cpp
+    Source/FastNoiseCellularDistanceGradientComponent.h
 )
