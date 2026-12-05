@@ -10,6 +10,7 @@
 
 #include "FastNoiseGradientComponentBase.h"
 #include "FastNoiseCellularDistanceGradientComponent.h"
+#include "FastNoiseCellularValueGradientComponent.h"
 
 // Migration of the legacy single-component FastNoise integration (the FastNoiseGradientComponent and
 // EditorFastNoiseGradientComponent that shipped in earlier O3DE releases) to the per-noise-type components.
@@ -24,6 +25,11 @@ namespace FastNoiseGem
         {
         };
 
+        // Matches the legacy FastNoise::CellularReturnType enum the same way.
+        enum class LegacyCellularReturnTypeShim : int
+        {
+        };
+
         // Legacy FastNoise::NoiseType values: the index of each target noise in the mapping table.
         enum LegacyNoiseTarget
         {
@@ -32,12 +38,14 @@ namespace FastNoiseGem
             SimplexTarget,
             WhiteTarget,
             CellularDistanceTarget,
+            CellularValueTarget,
             TargetCount,
         };
 
         struct LegacyNoiseSettings
         {
             int m_noiseType = 2; // Perlin
+            int m_cellularReturnType = 2; // Distance
             int m_seed = 1;
             float m_frequency = 1.0f;
             int m_octaves = 3;
@@ -45,11 +53,11 @@ namespace FastNoiseGem
             float m_gain = 0.5f;
         };
 
-        // Maps a legacy NoiseType value to the closest new noise type and whether it used a fractal.
-        inline LegacyNoiseTarget PickLegacyNoiseTarget(int noiseType, bool& usesFractal)
+        // Maps a legacy noise configuration to the closest new noise type and whether it used a fractal.
+        inline LegacyNoiseTarget PickLegacyNoiseTarget(const LegacyNoiseSettings& settings, bool& usesFractal)
         {
             usesFractal = false;
-            switch (noiseType)
+            switch (settings.m_noiseType)
             {
             case 0: // Value
                 return ValueTarget;
@@ -64,7 +72,11 @@ namespace FastNoiseGem
             case 5: // SimplexFractal
                 usesFractal = true;
                 return SimplexTarget;
-            case 6: // Cellular
+            case 6: // Cellular: CellValue maps to the cellular value noise, the distance-based return types to cellular distance
+                if (settings.m_cellularReturnType == 0) // CellValue
+                {
+                    return CellularValueTarget;
+                }
                 return CellularDistanceTarget;
             case 7: // WhiteNoise
                 return WhiteTarget;
@@ -95,6 +107,9 @@ namespace FastNoiseGem
             LegacyNoiseTypeShim noiseTypeShim = static_cast<LegacyNoiseTypeShim>(settings.m_noiseType);
             ReadConfigElement(configElement, AZ_CRC_CE("NoiseType"), noiseTypeShim);
             settings.m_noiseType = static_cast<int>(noiseTypeShim);
+            LegacyCellularReturnTypeShim cellularReturnTypeShim = static_cast<LegacyCellularReturnTypeShim>(settings.m_cellularReturnType);
+            ReadConfigElement(configElement, AZ_CRC_CE("CellularReturnType"), cellularReturnTypeShim);
+            settings.m_cellularReturnType = static_cast<int>(cellularReturnTypeShim);
             ReadConfigElement(configElement, AZ_CRC_CE("Seed"), settings.m_seed);
             ReadConfigElement(configElement, AZ_CRC_CE("Frequency"), settings.m_frequency);
             ReadConfigElement(configElement, AZ_CRC_CE("Octaves"), settings.m_octaves);
@@ -159,11 +174,16 @@ namespace FastNoiseGem
             const LegacyNoiseSettings settings = ReadLegacyNoiseSettings(classElement.GetSubElement(configIndex));
 
             bool usesFractal = false;
-            const LegacyNoiseTarget target = PickLegacyNoiseTarget(settings.m_noiseType, usesFractal);
+            const LegacyNoiseTarget target = PickLegacyNoiseTarget(settings, usesFractal);
 
             if (target == CellularDistanceTarget)
             {
                 return ConvertComponentElement<FastNoiseCellularDistanceGradientConfig>(
+                    context, classElement, targetTypeIds[target], settings, usesFractal);
+            }
+            if (target == CellularValueTarget)
+            {
+                return ConvertComponentElement<FastNoiseCellularValueGradientConfig>(
                     context, classElement, targetTypeIds[target], settings, usesFractal);
             }
             return ConvertComponentElement<FastNoiseGradientConfig>(
@@ -186,4 +206,5 @@ namespace FastNoiseGem
 namespace AZ
 {
     AZ_TYPE_INFO_SPECIALIZE(FastNoiseGem::FastNoiseMigration::LegacyNoiseTypeShim, "{0B54F0FB-F5D2-49DF-B5F8-30B209978D59}");
+    AZ_TYPE_INFO_SPECIALIZE(FastNoiseGem::FastNoiseMigration::LegacyCellularReturnTypeShim, "{31CDBAC6-882C-4330-8C68-4039FE4D1A48}");
 } // namespace AZ

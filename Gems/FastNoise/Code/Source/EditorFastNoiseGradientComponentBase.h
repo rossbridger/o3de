@@ -40,6 +40,7 @@ namespace FastNoiseGem
                         AZ::TypeId("{EA99B4A4-1350-4BE9-A3D2-3EBD846DA61B}"),
                         AZ::TypeId("{A34FEF5F-6134-42FE-BD10-76C434EB5769}"),
                         AZ::TypeId("{8410D42B-5920-4025-B019-F09C5F48F7B1}"),
+                        AZ::TypeId("{5D320EDA-1078-484F-8A88-98A6D4B49260}"),
                     };
                     return FastNoiseMigration::ConvertLegacyNoiseComponent(context, classElement, targetTypeIds);
                 });

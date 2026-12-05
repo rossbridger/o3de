@@ -12,6 +12,7 @@
 #include "FastNoisePerlinGradientComponent.h"
 #include "FastNoiseSimplexGradientComponent.h"
 #include "FastNoiseWhiteGradientComponent.h"
+#include "FastNoiseCellularValueGradientComponent.h"
 #include <LmbrCentral/Dependency/DependencyNotificationBus.h>
 
 namespace FastNoiseGem
@@ -313,6 +314,7 @@ namespace FastNoiseGem
                         FastNoiseSimplexGradientComponentTypeId,
                         FastNoiseWhiteGradientComponentTypeId,
                         FastNoiseCellularDistanceGradientComponentTypeId,
+                        FastNoiseCellularValueGradientComponentTypeId,
                     };
                     return FastNoiseMigration::ConvertLegacyNoiseComponent(context, classElement, targetTypeIds);
                 });
