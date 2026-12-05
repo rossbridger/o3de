@@ -28,7 +28,6 @@ set(FILES
     Source/FastNoiseConstantGradientComponent.cpp
     Source/FastNoiseCheckerboardGradientComponent.h
     Source/FastNoiseConstantGradientComponent.h
-    Source/FastNoiseLegacyMigration.h
     Source/FastNoiseSineWaveGradientComponent.cpp
     Source/FastNoiseSineWaveGradientComponent.h
     Source/FastNoiseCellularValueGradientComponent.cpp

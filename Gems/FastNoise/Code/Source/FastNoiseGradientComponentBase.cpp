@@ -7,12 +7,6 @@
  */
 
 #include "FastNoiseComponentUtils.h"
-#include "FastNoiseLegacyMigration.h"
-#include "FastNoiseValueGradientComponent.h"
-#include "FastNoisePerlinGradientComponent.h"
-#include "FastNoiseSimplexGradientComponent.h"
-#include "FastNoiseWhiteGradientComponent.h"
-#include "FastNoiseCellularValueGradientComponent.h"
 #include <LmbrCentral/Dependency/DependencyNotificationBus.h>
 
 namespace FastNoiseGem
@@ -302,23 +296,6 @@ namespace FastNoiseGem
         if (auto serializeContext = azrtti_cast<AZ::SerializeContext*>(context);
             serializeContext && IsSharedTypeReflectionNeeded(*serializeContext, azrtti_typeid<FastNoiseGradientComponentBase>()))
         {
-            FastNoiseMigration::DeprecateClassOnce(
-                *serializeContext,
-                "FastNoiseGradientComponent",
-                AZ::Uuid("{81449CDF-D6DE-46DA-A50C-576B0B921311}"),
-                [](AZ::SerializeContext& context, AZ::SerializeContext::DataElementNode& classElement)
-                {
-                    const AZ::TypeId targetTypeIds[FastNoiseMigration::TargetCount] = {
-                        FastNoiseValueGradientComponentTypeId,
-                        FastNoisePerlinGradientComponentTypeId,
-                        FastNoiseSimplexGradientComponentTypeId,
-                        FastNoiseWhiteGradientComponentTypeId,
-                        FastNoiseCellularDistanceGradientComponentTypeId,
-                        FastNoiseCellularValueGradientComponentTypeId,
-                    };
-                    return FastNoiseMigration::ConvertLegacyNoiseComponent(context, classElement, targetTypeIds);
-                });
-
             FastNoiseGradientConfig::Reflect(context);
 
             serializeContext->Class<FastNoiseGradientComponentBase, AZ::Component>()
