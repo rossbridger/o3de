@@ -65,6 +65,16 @@ namespace FastNoiseGem
             {
                 yReduced += tileSize;
             }
+            // fmod returns negative zero at exact negative tile multiples; canonicalize it so the noise inputs
+            // are bit-identical on both sides of the origin even for hash-based noises like white noise.
+            if (xReduced == 0.0f)
+            {
+                xReduced = 0.0f;
+            }
+            if (yReduced == 0.0f)
+            {
+                yReduced = 0.0f;
+            }
             const float xAngle = TwoPi * xReduced / tileSize;
             const float yAngle = TwoPi * yReduced / tileSize;
             outX = AZStd::cos(xAngle) * radius;
