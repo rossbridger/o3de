@@ -219,4 +219,44 @@ namespace UnitTest
 
         entity->Deactivate();
     }
+
+    TYPED_TEST(FastNoiseTest, TilingRepeatsAtTileBorders)
+    {
+        constexpr float TileSize = 64.0f;
+
+        for (auto tilingType : { FastNoiseGem::FastNoiseTilingType::Mirrored, FastNoiseGem::FastNoiseTilingType::Seamless })
+        {
+            auto config = TestFixture::CreateTestConfig();
+            config.m_tilingType = tilingType;
+            config.m_tileSize = TileSize;
+            auto entity = this->CreateNoiseEntity(config);
+
+            auto sampleAt = [&](const AZ::Vector3& position)
+            {
+                GradientSignal::GradientSampleParams params;
+                params.m_position = position;
+                float value = -1.0f;
+                GradientSignal::GradientRequestBus::EventResult(
+                    value, entity->GetId(), &GradientSignal::GradientRequestBus::Events::GetValue, params);
+                return value;
+            };
+
+            // Mirrored folding has period 2 * TileSize (every second tile is a mirror image), while the Seamless
+            // torus repeats every TileSize. Both match within the float precision of the coordinate transforms.
+            constexpr float tolerance = 0.0001f;
+            const float xPeriod = tilingType == FastNoiseGem::FastNoiseTilingType::Mirrored ? TileSize * 2.0f : TileSize;
+            for (float x = -100.0f; x < 100.0f; x += 23.0f)
+            {
+                for (float y = -100.0f; y < 100.0f; y += 31.0f)
+                {
+                    const float value = sampleAt(AZ::Vector3(x, y, 0.0f));
+                    EXPECT_NEAR(value, sampleAt(AZ::Vector3(x + xPeriod, y, 0.0f)), tolerance);
+                    EXPECT_NEAR(value, sampleAt(AZ::Vector3(x, y + xPeriod, 0.0f)), tolerance);
+                }
+            }
+
+            entity->Deactivate();
+        }
+    }
+
 } // namespace UnitTest

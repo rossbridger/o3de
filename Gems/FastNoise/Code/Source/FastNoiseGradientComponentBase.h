@@ -41,6 +41,7 @@ namespace FastNoiseGem
         bool operator==(const FastNoiseGradientConfig& rhs) const;
 
         AZ::u32 GetFractalParameterVisibility() const;
+        AZ::u32 GetTileSizeVisibility() const;
 
         int m_seed = 1;
         float m_frequency = 1.0f;
@@ -50,6 +51,9 @@ namespace FastNoiseGem
         float m_lacunarity = 2.0f;
         float m_gain = 0.5f;
         float m_weightedStrength = 0.0f;
+
+        FastNoiseTilingType m_tilingType = FastNoiseTilingType::None;
+        float m_tileSize = 128.0f;
     };
 
     //! Shared configuration of the FastNoise cellular noise components.
@@ -128,6 +132,10 @@ namespace FastNoiseGem
         void SetGain(float gain) override;
         float GetWeightedStrength() const override;
         void SetWeightedStrength(float weightedStrength) override;
+        FastNoiseTilingType GetTilingType() const override;
+        void SetTilingType(FastNoiseTilingType tilingType) override;
+        float GetTileSize() const override;
+        void SetTileSize(float tileSize) override;
 
         AZStd::unique_ptr<FastNoiseGenerator> m_generator;
         GradientSignal::GradientTransform m_gradientTransform;

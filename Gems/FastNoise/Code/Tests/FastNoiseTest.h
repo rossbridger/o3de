@@ -42,7 +42,7 @@ namespace UnitTest
                 FastNoiseGem::FastNoiseValueGradientComponent::CreateDescriptor(),
                 FastNoiseGem::FastNoiseWhiteGradientComponent::CreateDescriptor(),
                 FastNoiseGem::FastNoiseCheckerboardGradientComponent::CreateDescriptor(),
-        FastNoiseConstantGradientComponent::CreateDescriptor(),
+                FastNoiseGem::FastNoiseConstantGradientComponent::CreateDescriptor(),
                 FastNoiseGem::FastNoiseSineWaveGradientComponent::CreateDescriptor(),
                 FastNoiseGem::FastNoiseCellularValueGradientComponent::CreateDescriptor(),
                 FastNoiseGem::FastNoiseCellularDistanceGradientComponent::CreateDescriptor()

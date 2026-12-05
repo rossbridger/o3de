@@ -32,6 +32,7 @@ namespace FastNoiseGem
     {
         inline constexpr float MinFrequency = 0.0001f;
         inline constexpr float MinMinkowskiP = 0.1f;
+        inline constexpr float MinTileSize = 0.0001f;
         inline constexpr int MaxCellularIndex = FastNoise::CellularDistance::kMaxDistanceCount - 1;
 
         //! Creates a node that has a feature scale, and applies the configured frequency to it.

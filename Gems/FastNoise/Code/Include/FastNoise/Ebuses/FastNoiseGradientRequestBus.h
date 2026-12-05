@@ -32,6 +32,14 @@ namespace FastNoiseGem
         Minkowski,
     };
 
+    //! How the noise output repeats across the XY plane.
+    enum class FastNoiseTilingType : AZ::u8
+    {
+        None,
+        Mirrored, //!< Tiles in X, Y and Z by mirroring the noise at every tile border.
+        Seamless, //!< Tiles in X and Y by sampling the noise on a 4D torus; the output no longer varies along Z.
+    };
+
     //! Mirrors FastNoise::CellularDistance::ReturnType.
     enum class FastNoiseCellularDistanceReturnType : AZ::u8
     {
@@ -46,6 +54,7 @@ namespace FastNoiseGem
 namespace AZ
 {
     AZ_TYPE_INFO_SPECIALIZE(FastNoiseGem::FastNoiseFractalType, "{5B0C9F63-2E86-4E2B-9D7A-6A2F5C1C7E41}");
+    AZ_TYPE_INFO_SPECIALIZE(FastNoiseGem::FastNoiseTilingType, "{1D4E6A80-3C7B-4F29-B5D1-9E0A2C4F6B35}");
     AZ_TYPE_INFO_SPECIALIZE(FastNoiseGem::FastNoiseDistanceFunction, "{C0E1B3B6-0B5F-4D84-8E6D-3F2E6B2A9D17}");
     AZ_TYPE_INFO_SPECIALIZE(FastNoiseGem::FastNoiseCellularDistanceReturnType, "{8F3A7D52-6C1E-4B8A-A0E4-2D9B7F5C3E68}");
 } // namespace AZ
@@ -79,6 +88,12 @@ namespace FastNoiseGem
 
         virtual float GetWeightedStrength() const = 0;
         virtual void SetWeightedStrength(float weightedStrength) = 0;
+
+        virtual FastNoiseTilingType GetTilingType() const = 0;
+        virtual void SetTilingType(FastNoiseTilingType tilingType) = 0;
+
+        virtual float GetTileSize() const = 0;
+        virtual void SetTileSize(float tileSize) = 0;
     };
 
     using FastNoiseGradientRequestBus = AZ::EBus<FastNoiseGradientRequests>;

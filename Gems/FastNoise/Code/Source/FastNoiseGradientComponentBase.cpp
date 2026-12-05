@@ -33,6 +33,33 @@ namespace FastNoiseGem
             return AZ::GetClamp((value + 1.0f) * 0.5f, 0.0f, 1.0f);
         }
 
+        // Folds a coordinate into [0, tileSize) by mirroring it at every tile border, producing a
+        // triangle-wave domain that tiles continuously in every direction.
+        float MirrorTileCoordinate(float value, float tileSize)
+        {
+            const float period = tileSize * 2.0f;
+            float wrapped = AZStd::fmod(value, period);
+            if (wrapped < 0.0f)
+            {
+                wrapped += period;
+            }
+            return wrapped > tileSize ? period - wrapped : wrapped;
+        }
+
+        // Maps a tiling position onto a 4D torus, the same construction FastNoise uses for GenTileable2D:
+        // the ring circumference in noise space equals the tile size, so the noise wraps around seamlessly.
+        void PositionToTorus4D(float x, float y, float tileSize, float& outX, float& outY, float& outZ, float& outW)
+        {
+            constexpr float TwoPi = 2.0f * AZ::Constants::Pi;
+            const float radius = tileSize / TwoPi;
+            const float xAngle = TwoPi * x / tileSize;
+            const float yAngle = TwoPi * y / tileSize;
+            outX = AZStd::cos(xAngle) * radius;
+            outY = AZStd::cos(yAngle) * radius;
+            outZ = AZStd::sin(xAngle) * radius;
+            outW = AZStd::sin(yAngle) * radius;
+        }
+
         bool IsSharedTypeReflectionNeeded(const AZ::SerializeContext& serializeContext, const AZ::TypeId& typeId)
         {
             const bool isReflected = serializeContext.FindClassData(typeId) != nullptr;
@@ -75,6 +102,8 @@ namespace FastNoiseGem
                 ->Field("Lacunarity", &FastNoiseGradientConfig::m_lacunarity)
                 ->Field("Gain", &FastNoiseGradientConfig::m_gain)
                 ->Field("WeightedStrength", &FastNoiseGradientConfig::m_weightedStrength)
+                ->Field("TilingType", &FastNoiseGradientConfig::m_tilingType)
+                ->Field("TileSize", &FastNoiseGradientConfig::m_tileSize)
                 ;
 
             if (auto editContext = serializeContext->GetEditContext())
@@ -121,6 +150,18 @@ namespace FastNoiseGem
                     ->Attribute(AZ::Edit::Attributes::Visibility, &FastNoiseGradientConfig::GetFractalParameterVisibility)
                     ->Attribute(AZ::Edit::Attributes::Min, 0.0f)
                     ->Attribute(AZ::Edit::Attributes::Max, 1.0f)
+                    ->ClassElement(AZ::Edit::ClassElements::Group, QT_TRANSLATE_NOOP("FastNoiseGem", "Tiling"))
+                    ->Attribute(AZ::Edit::Attributes::AutoExpand, true)
+                    ->DataElement(AZ::Edit::UIHandlers::ComboBox, &FastNoiseGradientConfig::m_tilingType, QT_TRANSLATE_NOOP("FastNoiseGem", "Tiling Type"), QT_TRANSLATE_NOOP("FastNoiseGem", "How the noise repeats: Mirrored reflects the noise at every tile border, Seamless tiles seamlessly in X and Y but no longer varies along Z"))
+                    ->Attribute(AZ::Edit::Attributes::ChangeNotify, AZ::Edit::PropertyRefreshLevels::EntireTree)
+                    ->EnumAttribute(FastNoiseTilingType::None, QT_TRANSLATE_NOOP("FastNoiseGem", "None"))
+                    ->EnumAttribute(FastNoiseTilingType::Mirrored, QT_TRANSLATE_NOOP("FastNoiseGem", "Mirrored"))
+                    ->EnumAttribute(FastNoiseTilingType::Seamless, QT_TRANSLATE_NOOP("FastNoiseGem", "Seamless"))
+                    ->DataElement(AZ::Edit::UIHandlers::Slider, &FastNoiseGradientConfig::m_tileSize, QT_TRANSLATE_NOOP("FastNoiseGem", "Tile Size"), QT_TRANSLATE_NOOP("FastNoiseGem", "The size of one tile in noise units"))
+                    ->Attribute(AZ::Edit::Attributes::Visibility, &FastNoiseGradientConfig::GetTileSizeVisibility)
+                    ->Attribute(AZ::Edit::Attributes::Min, MinTileSize)
+                    ->Attribute(AZ::Edit::Attributes::Max, std::numeric_limits<float>::max())
+                    ->Attribute(AZ::Edit::Attributes::SoftMax, 1024.0f)
                     ;
             }
         }
@@ -134,12 +175,19 @@ namespace FastNoiseGem
             && (m_octaves == rhs.m_octaves)
             && (m_lacunarity == rhs.m_lacunarity)
             && (m_gain == rhs.m_gain)
-            && (m_weightedStrength == rhs.m_weightedStrength);
+            && (m_weightedStrength == rhs.m_weightedStrength)
+            && (m_tilingType == rhs.m_tilingType)
+            && (m_tileSize == rhs.m_tileSize);
     }
 
     AZ::u32 FastNoiseGradientConfig::GetFractalParameterVisibility() const
     {
         return m_fractalType != FastNoiseFractalType::None ? AZ::Edit::PropertyVisibility::Show : AZ::Edit::PropertyVisibility::Hide;
+    }
+
+    AZ::u32 FastNoiseGradientConfig::GetTileSizeVisibility() const
+    {
+        return m_tilingType != FastNoiseTilingType::None ? AZ::Edit::PropertyVisibility::Show : AZ::Edit::PropertyVisibility::Hide;
     }
 
     //////////////////////////////////////////////////////////////////////////
@@ -268,6 +316,12 @@ namespace FastNoiseGem
                 ->Event("GetWeightedStrength", &FastNoiseGradientRequestBus::Events::GetWeightedStrength)
                 ->Event("SetWeightedStrength", &FastNoiseGradientRequestBus::Events::SetWeightedStrength)
                 ->VirtualProperty("WeightedStrength", "GetWeightedStrength", "SetWeightedStrength")
+                ->Event("GetTilingType", &FastNoiseGradientRequestBus::Events::GetTilingType)
+                ->Event("SetTilingType", &FastNoiseGradientRequestBus::Events::SetTilingType)
+                ->VirtualProperty("TilingType", "GetTilingType", "SetTilingType")
+                ->Event("GetTileSize", &FastNoiseGradientRequestBus::Events::GetTileSize)
+                ->Event("SetTileSize", &FastNoiseGradientRequestBus::Events::SetTileSize)
+                ->VirtualProperty("TileSize", "GetTileSize", "SetTileSize")
                 ;
         }
     }
@@ -355,7 +409,26 @@ namespace FastNoiseGem
             return 0.0f;
         }
 
-        return RemapNoiseValue(m_generator->m_root->GenSingle3D(uvw.GetX(), uvw.GetY(), uvw.GetZ(), GetBaseConfiguration().m_seed));
+        const FastNoiseGradientConfig& config = GetBaseConfiguration();
+        const float tileSize = AZ::GetMax(config.m_tileSize, MinTileSize);
+
+        switch (config.m_tilingType)
+        {
+        case FastNoiseTilingType::Mirrored:
+            return RemapNoiseValue(m_generator->m_root->GenSingle3D(
+                MirrorTileCoordinate(uvw.GetX(), tileSize),
+                MirrorTileCoordinate(uvw.GetY(), tileSize),
+                MirrorTileCoordinate(uvw.GetZ(), tileSize),
+                config.m_seed));
+        case FastNoiseTilingType::Seamless:
+        {
+            float torusX, torusY, torusZ, torusW;
+            PositionToTorus4D(uvw.GetX(), uvw.GetY(), tileSize, torusX, torusY, torusZ, torusW);
+            return RemapNoiseValue(m_generator->m_root->GenSingle4D(torusX, torusY, torusZ, torusW, config.m_seed));
+        }
+        default:
+            return RemapNoiseValue(m_generator->m_root->GenSingle3D(uvw.GetX(), uvw.GetY(), uvw.GetZ(), config.m_seed));
+        }
     }
 
     void FastNoiseGradientComponentBase::GetValues(AZStd::span<const AZ::Vector3> positions, AZStd::span<float> outValues) const
@@ -379,10 +452,13 @@ namespace FastNoiseGem
         float xPositions[BatchSize];
         float yPositions[BatchSize];
         float zPositions[BatchSize];
+        float wPositions[BatchSize];
         float noiseValues[BatchSize];
         size_t outIndices[BatchSize];
 
-        const int seed = GetBaseConfiguration().m_seed;
+        const FastNoiseGradientConfig& config = GetBaseConfiguration();
+        const int seed = config.m_seed;
+        const float tileSize = AZ::GetMax(config.m_tileSize, MinTileSize);
         AZ::Vector3 uvw;
 
         for (size_t batchStart = 0; batchStart < positions.size(); batchStart += BatchSize)
@@ -401,9 +477,22 @@ namespace FastNoiseGem
                     continue;
                 }
 
-                xPositions[batchCount] = uvw.GetX();
-                yPositions[batchCount] = uvw.GetY();
-                zPositions[batchCount] = uvw.GetZ();
+                switch (config.m_tilingType)
+                {
+                case FastNoiseTilingType::Mirrored:
+                    xPositions[batchCount] = MirrorTileCoordinate(uvw.GetX(), tileSize);
+                    yPositions[batchCount] = MirrorTileCoordinate(uvw.GetY(), tileSize);
+                    zPositions[batchCount] = MirrorTileCoordinate(uvw.GetZ(), tileSize);
+                    break;
+                case FastNoiseTilingType::Seamless:
+                    PositionToTorus4D(uvw.GetX(), uvw.GetY(), tileSize, xPositions[batchCount], yPositions[batchCount], zPositions[batchCount], wPositions[batchCount]);
+                    break;
+                default:
+                    xPositions[batchCount] = uvw.GetX();
+                    yPositions[batchCount] = uvw.GetY();
+                    zPositions[batchCount] = uvw.GetZ();
+                    break;
+                }
                 outIndices[batchCount] = index;
                 batchCount++;
             }
@@ -413,8 +502,16 @@ namespace FastNoiseGem
                 continue;
             }
 
-            m_generator->m_root->GenPositionArray3D(
-                noiseValues, static_cast<int>(batchCount), xPositions, yPositions, zPositions, 0.0f, 0.0f, 0.0f, seed);
+            if (config.m_tilingType == FastNoiseTilingType::Seamless)
+            {
+                m_generator->m_root->GenPositionArray4D(
+                    noiseValues, static_cast<int>(batchCount), xPositions, yPositions, zPositions, wPositions, 0.0f, 0.0f, 0.0f, 0.0f, seed);
+            }
+            else
+            {
+                m_generator->m_root->GenPositionArray3D(
+                    noiseValues, static_cast<int>(batchCount), xPositions, yPositions, zPositions, 0.0f, 0.0f, 0.0f, seed);
+            }
 
             for (size_t batchIndex = 0; batchIndex < batchCount; batchIndex++)
             {
@@ -581,4 +678,25 @@ namespace FastNoiseGem
     {
         ModifyConfiguration([this, sizeJitter]() { GetCellularConfiguration().m_sizeJitter = sizeJitter; });
     }
+
+    FastNoiseTilingType FastNoiseGradientComponentBase::GetTilingType() const
+    {
+        return GetBaseConfiguration().m_tilingType;
+    }
+
+    void FastNoiseGradientComponentBase::SetTilingType(FastNoiseTilingType tilingType)
+    {
+        ModifyConfiguration([this, tilingType]() { GetBaseConfiguration().m_tilingType = tilingType; });
+    }
+
+    float FastNoiseGradientComponentBase::GetTileSize() const
+    {
+        return GetBaseConfiguration().m_tileSize;
+    }
+
+    void FastNoiseGradientComponentBase::SetTileSize(float tileSize)
+    {
+        ModifyConfiguration([this, tileSize]() { GetBaseConfiguration().m_tileSize = AZ::GetMax(tileSize, MinTileSize); });
+    }
+
 } // namespace FastNoiseGem
