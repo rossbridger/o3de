@@ -16,6 +16,7 @@
 #include <EditorFastNoiseCheckerboardGradientComponent.h>
 #include <EditorFastNoiseSineWaveGradientComponent.h>
 #include <EditorFastNoiseCellularValueGradientComponent.h>
+#include <EditorFastNoiseConstantGradientComponent.h>
 #include <EditorFastNoiseCellularDistanceGradientComponent.h>
 
 namespace FastNoiseGem
@@ -31,6 +32,7 @@ namespace FastNoiseGem
             EditorFastNoiseCheckerboardGradientComponent::CreateDescriptor(),
             EditorFastNoiseSineWaveGradientComponent::CreateDescriptor(),
             EditorFastNoiseCellularValueGradientComponent::CreateDescriptor(),
+            EditorFastNoiseConstantGradientComponent::CreateDescriptor(),
             EditorFastNoiseCellularDistanceGradientComponent::CreateDescriptor(),
         });
     }

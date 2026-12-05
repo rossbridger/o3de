@@ -16,6 +16,7 @@
 #include <FastNoiseValueGradientComponent.h>
 #include <FastNoiseWhiteGradientComponent.h>
 #include <FastNoiseCheckerboardGradientComponent.h>
+#include <FastNoiseConstantGradientComponent.h>
 #include <FastNoiseSineWaveGradientComponent.h>
 #include <FastNoiseCellularValueGradientComponent.h>
 #include <FastNoiseCellularDistanceGradientComponent.h>
@@ -41,6 +42,7 @@ namespace UnitTest
         FastNoiseComponentTypes<FastNoiseGem::FastNoiseValueGradientComponent, FastNoiseGem::FastNoiseGradientConfig>,
         FastNoiseComponentTypes<FastNoiseGem::FastNoiseWhiteGradientComponent, FastNoiseGem::FastNoiseGradientConfig>,
         FastNoiseComponentTypes<FastNoiseGem::FastNoiseCheckerboardGradientComponent, FastNoiseGem::FastNoiseGradientConfig>,
+        FastNoiseComponentTypes<FastNoiseGem::FastNoiseConstantGradientComponent, FastNoiseGem::FastNoiseConstantGradientConfig>,
         FastNoiseComponentTypes<FastNoiseGem::FastNoiseSineWaveGradientComponent, FastNoiseGem::FastNoiseGradientConfig>,
         FastNoiseComponentTypes<FastNoiseGem::FastNoiseCellularValueGradientComponent, FastNoiseGem::FastNoiseCellularValueGradientConfig>,
         FastNoiseComponentTypes<FastNoiseGem::FastNoiseCellularDistanceGradientComponent, FastNoiseGem::FastNoiseCellularDistanceGradientConfig>>;

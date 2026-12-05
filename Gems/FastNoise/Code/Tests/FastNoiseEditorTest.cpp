@@ -16,6 +16,7 @@
 #include <EditorFastNoiseValueGradientComponent.h>
 #include <EditorFastNoiseWhiteGradientComponent.h>
 #include <EditorFastNoiseCheckerboardGradientComponent.h>
+#include <EditorFastNoiseConstantGradientComponent.h>
 #include <EditorFastNoiseSineWaveGradientComponent.h>
 #include <EditorFastNoiseCellularValueGradientComponent.h>
 #include <EditorFastNoiseCellularDistanceGradientComponent.h>
@@ -34,6 +35,7 @@ using FastNoiseEditorComponentTypes = ::testing::Types<
     FastNoiseGem::EditorFastNoiseValueGradientComponent,
     FastNoiseGem::EditorFastNoiseWhiteGradientComponent,
     FastNoiseGem::EditorFastNoiseCheckerboardGradientComponent,
+    FastNoiseGem::EditorFastNoiseConstantGradientComponent,
     FastNoiseGem::EditorFastNoiseSineWaveGradientComponent,
     FastNoiseGem::EditorFastNoiseCellularValueGradientComponent,
     FastNoiseGem::EditorFastNoiseCellularDistanceGradientComponent>;

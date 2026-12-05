@@ -91,6 +91,7 @@
 #include <Editor/Nodes/Gradients/FastNoiseValueGradientNode.h>
 #include <Editor/Nodes/Gradients/FastNoiseWhiteGradientNode.h>
 #include <Editor/Nodes/Gradients/FastNoiseCheckerboardGradientNode.h>
+#include <Editor/Nodes/Gradients/FastNoiseConstantGradientNode.h>
 #include <Editor/Nodes/Gradients/FastNoiseSineWaveGradientNode.h>
 #include <Editor/Nodes/Gradients/FastNoiseCellularValueGradientNode.h>
 #include <Editor/Nodes/Gradients/FastNoiseCellularDistanceGradientNode.h>
@@ -362,6 +363,7 @@ namespace LandscapeCanvasEditor
             REGISTER_NODE_PALETTE_ITEM(gradientCategory, FastNoiseValueGradientNode, editorId);
             REGISTER_NODE_PALETTE_ITEM(gradientCategory, FastNoiseWhiteGradientNode, editorId);
             REGISTER_NODE_PALETTE_ITEM(gradientCategory, FastNoiseCheckerboardGradientNode, editorId);
+        REGISTER_NODE_PALETTE_ITEM(gradientCategory, FastNoiseConstantGradientNode, editorId);
             REGISTER_NODE_PALETTE_ITEM(gradientCategory, FastNoiseSineWaveGradientNode, editorId);
             REGISTER_NODE_PALETTE_ITEM(gradientCategory, FastNoiseCellularValueGradientNode, editorId);
             REGISTER_NODE_PALETTE_ITEM(gradientCategory, FastNoiseCellularDistanceGradientNode, editorId);

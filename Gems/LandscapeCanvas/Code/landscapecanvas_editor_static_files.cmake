@@ -79,7 +79,9 @@ set(FILES
     Source/Editor/Nodes/Gradients/FastNoiseWhiteGradientNode.cpp
     Source/Editor/Nodes/Gradients/FastNoiseWhiteGradientNode.h
     Source/Editor/Nodes/Gradients/FastNoiseCheckerboardGradientNode.cpp
+    Source/Editor/Nodes/Gradients/FastNoiseConstantGradientNode.cpp
     Source/Editor/Nodes/Gradients/FastNoiseCheckerboardGradientNode.h
+    Source/Editor/Nodes/Gradients/FastNoiseConstantGradientNode.h
     Source/Editor/Nodes/Gradients/FastNoiseSineWaveGradientNode.cpp
     Source/Editor/Nodes/Gradients/FastNoiseSineWaveGradientNode.h
     Source/Editor/Nodes/Gradients/FastNoiseCellularValueGradientNode.cpp

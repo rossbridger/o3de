@@ -19,7 +19,9 @@ set(FILES
     Source/EditorFastNoiseWhiteGradientComponent.cpp
     Source/EditorFastNoiseWhiteGradientComponent.h
     Source/EditorFastNoiseCheckerboardGradientComponent.cpp
+    Source/EditorFastNoiseConstantGradientComponent.cpp
     Source/EditorFastNoiseCheckerboardGradientComponent.h
+    Source/EditorFastNoiseConstantGradientComponent.h
     Source/EditorFastNoiseSineWaveGradientComponent.cpp
     Source/EditorFastNoiseSineWaveGradientComponent.h
     Source/EditorFastNoiseCellularValueGradientComponent.cpp

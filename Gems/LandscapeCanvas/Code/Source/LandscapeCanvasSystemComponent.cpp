@@ -61,6 +61,7 @@
 #include <Editor/Nodes/Gradients/FastNoiseValueGradientNode.h>
 #include <Editor/Nodes/Gradients/FastNoiseWhiteGradientNode.h>
 #include <Editor/Nodes/Gradients/FastNoiseCheckerboardGradientNode.h>
+#include <Editor/Nodes/Gradients/FastNoiseConstantGradientNode.h>
 #include <Editor/Nodes/Gradients/FastNoiseSineWaveGradientNode.h>
 #include <Editor/Nodes/Gradients/FastNoiseCellularValueGradientNode.h>
 #include <Editor/Nodes/Gradients/FastNoiseCellularDistanceGradientNode.h>
@@ -108,6 +109,7 @@ namespace LandscapeCanvas
         static constexpr AZ::TypeId EditorFastNoiseValueGradientComponentTypeId{ "{C103F581-E8CE-4FF0-9CA8-D532C4267098}" };
         static constexpr AZ::TypeId EditorFastNoiseWhiteGradientComponentTypeId{ "{A34FEF5F-6134-42FE-BD10-76C434EB5769}" };
         static constexpr AZ::TypeId EditorFastNoiseCheckerboardGradientComponentTypeId{ "{761F8317-75F3-44BD-BFF0-E10B91447579}" };
+        static constexpr AZ::TypeId EditorFastNoiseConstantGradientComponentTypeId{ "{B9F9F070-7B0D-4F89-9A16-B8CCB7709E56}" };
         static constexpr AZ::TypeId EditorFastNoiseSineWaveGradientComponentTypeId{ "{7BBC0BE2-09F9-49BA-A892-306EB72F6D15}" };
         static constexpr AZ::TypeId EditorFastNoiseCellularValueGradientComponentTypeId{ "{5D320EDA-1078-484F-8A88-98A6D4B49260}" };
         static constexpr AZ::TypeId EditorFastNoiseCellularDistanceGradientComponentTypeId{ "{8410D42B-5920-4025-B019-F09C5F48F7B1}" };
@@ -197,6 +199,7 @@ namespace LandscapeCanvas
     VISITOR_FUNCTION<FastNoiseValueGradientNode>(Internal::EditorFastNoiseValueGradientComponentTypeId, ##__VA_ARGS__);     \
     VISITOR_FUNCTION<FastNoiseWhiteGradientNode>(Internal::EditorFastNoiseWhiteGradientComponentTypeId, ##__VA_ARGS__);     \
     VISITOR_FUNCTION<FastNoiseCheckerboardGradientNode>(Internal::EditorFastNoiseCheckerboardGradientComponentTypeId, ##__VA_ARGS__);     \
+    VISITOR_FUNCTION<FastNoiseConstantGradientNode>(Internal::EditorFastNoiseConstantGradientComponentTypeId, ##__VA_ARGS__);       \
     VISITOR_FUNCTION<FastNoiseSineWaveGradientNode>(Internal::EditorFastNoiseSineWaveGradientComponentTypeId, ##__VA_ARGS__);     \
     VISITOR_FUNCTION<FastNoiseCellularValueGradientNode>(Internal::EditorFastNoiseCellularValueGradientComponentTypeId, ##__VA_ARGS__);     \
     VISITOR_FUNCTION<FastNoiseCellularDistanceGradientNode>(Internal::EditorFastNoiseCellularDistanceGradientComponentTypeId, ##__VA_ARGS__);     \

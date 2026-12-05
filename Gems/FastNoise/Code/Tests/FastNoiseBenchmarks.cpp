@@ -17,6 +17,7 @@
 #include <FastNoiseValueGradientComponent.h>
 #include <FastNoiseWhiteGradientComponent.h>
 #include <FastNoiseCheckerboardGradientComponent.h>
+#include <FastNoiseConstantGradientComponent.h>
 #include <FastNoiseSineWaveGradientComponent.h>
 #include <FastNoiseCellularValueGradientComponent.h>
 #include <FastNoiseCellularDistanceGradientComponent.h>
@@ -74,6 +75,7 @@ namespace UnitTest
     FASTNOISE_BENCHMARK(BM_FastNoiseGradient_SuperSimplex, FastNoiseGem::FastNoiseSuperSimplexGradientComponent, FastNoiseGem::FastNoiseGradientConfig)
     FASTNOISE_BENCHMARK(BM_FastNoiseGradient_WhiteNoise, FastNoiseGem::FastNoiseWhiteGradientComponent, FastNoiseGem::FastNoiseGradientConfig)
     FASTNOISE_BENCHMARK(BM_FastNoiseGradient_Checkerboard, FastNoiseGem::FastNoiseCheckerboardGradientComponent, FastNoiseGem::FastNoiseGradientConfig)
+    FASTNOISE_BENCHMARK(BM_FastNoiseGradient_Constant, FastNoiseGem::FastNoiseConstantGradientComponent, FastNoiseGem::FastNoiseConstantGradientConfig)
     FASTNOISE_BENCHMARK(BM_FastNoiseGradient_SineWave, FastNoiseGem::FastNoiseSineWaveGradientComponent, FastNoiseGem::FastNoiseGradientConfig)
     FASTNOISE_BENCHMARK(BM_FastNoiseGradient_CellularValue, FastNoiseGem::FastNoiseCellularValueGradientComponent, FastNoiseGem::FastNoiseCellularValueGradientConfig)
     FASTNOISE_BENCHMARK(BM_FastNoiseGradient_CellularDistance, FastNoiseGem::FastNoiseCellularDistanceGradientComponent, FastNoiseGem::FastNoiseCellularDistanceGradientConfig)
